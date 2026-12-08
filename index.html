@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greene &amp; Christian County MO — Address, Parcel &amp; ZIP Lookup</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent-green: #15803d;
+      --accent-amber: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    header {
+      margin-bottom: 20px;
+      padding: 24px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+    .card {
+      margin-bottom: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    select:focus, input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .result-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      background: #eff6ff;
+    }
+
+    .result-box.show { display: block; }
+    .result-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .result-box p { margin: 6px 0; }
+
+    .zip-badge {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .portal-link {
+      display: block;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .portal-link:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .portal-link strong { display: block; margin-bottom: 2px; color: var(--primary); font-size: 0.92rem; }
+    .portal-link span { color: var(--muted); font-size: 0.82rem; }
+
+    .zip-directory {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .zip-item {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.85rem;
+    }
+
+    .zip-item strong { display: block; }
+    .zip-item span { display: block; color: var(--muted); }
+
+    .copy-btn {
+      margin: 6px 0 0;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #e2e8f0;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .copy-btn:hover { background: #cbd5e1; }
+    .notice { color: var(--muted); font-size: 0.85rem; }
+    .copy-status { min-height: 1.3em; color: var(--accent-green); font-size: 0.8rem; }
+    .tag-new { color: var(--accent-amber); font-size: 0.75rem; font-weight: 700; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      header, .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Greene &amp; Christian County MO — Address &amp; ZIP Lookup</h1>
+      <p>Verify ZIP codes, standardize addresses, and launch official county parcel, subdivision plat &amp; E-911 searches.</p>
+    </header>
+
+    <main>
+      <section class="card" aria-label="Address and parcel lookup">
+        <div class="tabs" id="modeTabs" role="group" aria-label="Search type">
+          <button class="tab-btn active" type="button" data-mode="standard" aria-pressed="true">Standard Street Address</button>
+          <button class="tab-btn" type="button" data-mode="new" aria-pressed="false">New Construction / E-911</button>
+          <button class="tab-btn" type="button" data-mode="parcel" aria-pressed="false">Parcel Number / PIN</button>
+          <button class="tab-btn" type="button" data-mode="plat" aria-pressed="false">Subdivision Plat / Lot</button>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="countySelect">County / Area</label>
+            <select id="countySelect">
+              <option value="greene">Greene County, MO</option>
+              <option value="christian">Christian County, MO</option>
+              <option value="auto">Auto-Detect from City / ZIP</option>
+            </select>
+          </div>
+          <div>
+            <label for="searchInput" id="searchLabel">Street Address, City, or ZIP</label>
+            <input type="text" id="searchInput" placeholder="e.g., 3766 N Delaware Ave, Springfield or 413 N Lewis, Nixa" autocomplete="street-address" />
+          </div>
+        </div>
+
+        <button class="btn-primary" id="searchBtn" type="button">Search Address, ZIP &amp; County Portals</button>
+        <div class="result-box" id="resultBox" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="portalHeading">
+        <h2 id="portalHeading" style="margin-top:0; font-size:1.05rem;">Quick-Launch Official County &amp; Postal Portals</h2>
+        <div class="portal-grid">
+          <a class="portal-link" href="https://greenecountyassessor.org" target="_blank" rel="noopener noreferrer">
+            <strong>Greene County Assessor Map Search &rarr;</strong>
+            <span>Look up newly assigned street numbers, subdivision plats, and lot lines.</span>
+          </a>
+          <a class="portal-link" href="https://arcgis.com" target="_blank" rel="noopener noreferrer">
+            <strong>Springfield &amp; Greene County GIS Viewer &rarr;</strong>
+            <span>Interactive parcel layers, zoning, and new address points.</span>
+          </a>
+          <a class="portal-link" href="https://integritygis.com" target="_blank" rel="noopener noreferrer">
+            <strong>Christian County Integrity GIS Portal &rarr;</strong>
+            <span>Search newly created address points and parcel boundaries.</span>
+          </a>
+          <a class="portal-link" href="https://christiancountymo.gov" target="_blank" rel="noopener noreferrer">
+            <strong>Christian County Assessor / E-911 &rarr;</strong>
+            <span>Official county portal for new E-911 address assignments &amp; records.</span>
+          </a>
+          <a class="portal-link" href="https://usps.com" target="_blank" rel="noopener noreferrer">
+            <strong>USPS Official ZIP+4 Lookup &rarr;</strong>
+            <span>Verify standardized postal delivery &amp; carrier route codes.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="zipHeading">
+        <h2 id="zipHeading" style="margin-top:0; font-size:1.05rem;">Greene &amp; Christian County ZIP Code Reference</h2>
+        <p class="notice">This directory is a local reference, not an address validation service. Confirm mailing addresses with USPS.</p>
+        <div class="zip-directory" id="zipDirectory"></div>
+        <p class="copy-status" id="copyStatus" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ZIP_DATA = [
+      { zip: "65801", city: "Springfield (PO Boxes)", county: "Greene", notes: "Downtown / Central PO Boxes" },
+      { zip: "65802", city: "Springfield (West / NW)", county: "Greene", notes: "West of Kansas Expy / Airport corridor" },
+      { zip: "65803", city: "Springfield (North)", county: "Greene", notes: "North Springfield, Commercial St, I-44 corridor" },
+      { zip: "65804", city: "Springfield (Southeast)", county: "Greene", notes: "SE Springfield, East Sunshine, Southern Hills" },
+      { zip: "65806", city: "Springfield (Central)", county: "Greene", notes: "Downtown Springfield, MSU, West Central" },
+      { zip: "65807", city: "Springfield (Southwest)", county: "Greene", notes: "SW Springfield, Battlefield Rd, W Republic Rd" },
+      { zip: "65809", city: "Springfield (Far East)", county: "Greene", notes: "Hickory Hills, East Hwy 60 / Sequiota" },
+      { zip: "65810", city: "Springfield (Far South)", county: "Greene", notes: "South Campbell, James River Freeway South" },
+      { zip: "65738", city: "Republic", county: "Greene / Christian", notes: "Republic & SW Greene / NW Christian border" },
+      { zip: "65742", city: "Rogersville", county: "Greene / Christian", notes: "East Greene & NE Christian County border" },
+      { zip: "65757", city: "Strafford", county: "Greene", notes: "NE Greene County / I-44 East" },
+      { zip: "65781", city: "Willard", county: "Greene", notes: "NW Greene County / Hwy 160" },
+      { zip: "65604", city: "Ash Grove", county: "Greene", notes: "Far NW Greene County" },
+      { zip: "65612", city: "Bois D'Arc", county: "Greene", notes: "Western Greene County" },
+      { zip: "65617", city: "Brookline", county: "Greene", notes: "Between SW Springfield & Republic" },
+      { zip: "65648", city: "Fair Grove", county: "Greene", notes: "Northern Greene County / Hwy 65" },
+      { zip: "65770", city: "Walnut Grove", county: "Greene", notes: "Northern Greene County" },
+      { zip: "65725", city: "Pleasant Hope (Border)", county: "Greene", notes: "Far North Greene County line" },
+      { zip: "65714", city: "Nixa", county: "Christian", notes: "Nixa & North-Central Christian County" },
+      { zip: "65721", city: "Ozark", county: "Christian", notes: "Ozark & Central Christian County" },
+      { zip: "65631", city: "Clever", county: "Christian", notes: "West-Central Christian County" },
+      { zip: "65610", city: "Billings", county: "Christian", notes: "Far West Christian County" },
+      { zip: "65669", city: "Highlandville", county: "Christian", notes: "South-Central Christian County / Hwy 160" }
+    ];
+
+    const MODES = {
+      standard: {
+        label: "Street Address, City, or ZIP",
+        placeholder: "e.g., 3766 N Delaware Ave, Springfield or 413 N Lewis, Nixa",
+        button: "Search Address, ZIP & County Portals"
+      },
+      new: {
+        label: "New Address, Subdivision, or Nearby Address",
+        placeholder: "Enter the new construction address, subdivision, or nearest known address",
+        button: "Find E-911 & Address Resources"
+      },
+      parcel: {
+        label: "Parcel Number / PIN",
+        placeholder: "Enter a parcel number or property identification number",
+        button: "Find County Parcel Search"
+      },
+      plat: {
+        label: "Subdivision, Block, and Lot",
+        placeholder: "e.g., subdivision name, block, and lot number",
+        button: "Find Plat & Lot Resources"
+      }
+    };
+
+    const PORTALS = {
+      greene: [
+        { name: "Greene County Assessor Map Search", url: "https://greenecountyassessor.org" },
+        { name: "Springfield & Greene County GIS Viewer", url: "https://arcgis.com" }
+      ],
+      christian: [
+        { name: "Christian County Integrity GIS Portal", url: "https://integritygis.com" },
+        { name: "Christian County Assessor / E-911", url: "https://christiancountymo.gov" }
+      ],
+      postal: { name: "USPS Official ZIP+4 Lookup", url: "https://usps.com" }
+    };
+
+    const modeTabs = document.getElementById("modeTabs");
+    const countySelect = document.getElementById("countySelect");
+    const searchInput = document.getElementById("searchInput");
+    const searchLabel = document.getElementById("searchLabel");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultBox = document.getElementById("resultBox");
+    const zipDirectory = document.getElementById("zipDirectory");
+    const copyStatus = document.getElementById("copyStatus");
+    let activeMode = "standard";
+
+    function addPortalLink(container, portal) {
+      const link = document.createElement("a");
+      link.href = portal.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = portal.name;
+      container.appendChild(link);
+    }
+
+    function renderZipDirectory() {
+      ZIP_DATA.forEach((entry) => {
+        const item = document.createElement("div");
+        item.className = "zip-item";
+
+        const zip = document.createElement("strong");
+        zip.textContent = `${entry.zip} — ${entry.city}`;
+        item.appendChild(zip);
+
+        const county = document.createElement("span");
+        county.textContent = `${entry.county} County`;
+        item.appendChild(county);
+
+        const notes = document.createElement("span");
+        notes.textContent = entry.notes;
+        item.appendChild(notes);
+
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "copy-btn";
+        copyButton.textContent = "Copy ZIP";
+        copyButton.setAttribute("aria-label", `Copy ZIP code ${entry.zip}`);
+        copyButton.addEventListener("click", () => copyZip(entry.zip));
+        item.appendChild(copyButton);
+
+        zipDirectory.appendChild(item);
+      });
+    }
+
+    async function copyZip(zip) {
+      try {
+        await navigator.clipboard.writeText(zip);
+        copyStatus.textContent = `ZIP ${zip} copied.`;
+      } catch (error) {
+        copyStatus.textContent = "Could not copy the ZIP code. Select and copy it manually.";
+      }
+    }
+
+    function findCityEntries(query) {
+      const normalizedQuery = query.toLowerCase();
+      return ZIP_DATA.filter((entry) => {
+        const cityName = entry.city.split("(")[0].trim().toLowerCase();
+        return normalizedQuery.includes(cityName);
+      });
+    }
+
+    function findZipEntry(query, cityEntries) {
+      const zipMatch = query.match(/\b\d{5}\b/);
+      if (zipMatch) return ZIP_DATA.find((entry) => entry.zip === zipMatch[0]) || null;
+      return cityEntries.length === 1 ? cityEntries[0] : null;
+    }
+
+    function getCountyLabel(selection, zipEntry, cityEntries) {
+      if (selection === "greene") return "Greene County, MO";
+      if (selection === "christian") return "Christian County, MO";
+
+      const areaCountyNames = new Set(
+        (zipEntry ? [zipEntry] : cityEntries).flatMap((entry) => entry.county.split("/").map((county) => county.trim()))
+      );
+      if (areaCountyNames.size === 1) {
+        return `${Array.from(areaCountyNames)[0]} County, MO (detected from the local ZIP reference)`;
+      }
+      if (areaCountyNames.size > 1) return "Greene / Christian County area (county boundary may vary)";
+      return "County could not be determined";
+    }
+
+    function renderResults() {
+      const query = searchInput.value.trim();
+      resultBox.replaceChildren();
+      resultBox.classList.add("show");
+
+      if (!query) {
+        const message = document.createElement("p");
+        message.textContent = "Enter an address, city, ZIP code, parcel number, or subdivision to continue.";
+        resultBox.appendChild(message);
+        searchInput.focus();
+        return;
+      }
+
+      const cityEntries = findCityEntries(query);
+      const zipEntry = findZipEntry(query, cityEntries);
+      const selectedCounty = countySelect.value;
+      const countyNames = (zipEntry ? [zipEntry] : cityEntries)
+        .flatMap((entry) => entry.county.split("/").map((county) => county.trim()));
+      const inferredCounty = selectedCounty === "auto" && countyNames.length === 1 && countyNames[0] === "Christian"
+        ? "christian"
+        : selectedCounty === "auto" ? "greene" : selectedCounty;
+      const heading = document.createElement("h3");
+      heading.textContent = `${MODES[activeMode].label}: ${query}`;
+      resultBox.appendChild(heading);
+
+      const county = document.createElement("p");
+      county.textContent = `County / area: ${getCountyLabel(selectedCounty, zipEntry, cityEntries)}`;
+      resultBox.appendChild(county);
+
+      if (zipEntry) {
+        const zipLabel = document.createElement("p");
+        zipLabel.textContent = "ZIP code in local reference:";
+        resultBox.appendChild(zipLabel);
+
+        const badge = document.createElement("span");
+        badge.className = "zip-badge";
+        badge.textContent = zipEntry.zip;
+        resultBox.appendChild(badge);
+
+        const details = document.createElement("p");
+        details.textContent = `${zipEntry.city} — ${zipEntry.county} County. ${zipEntry.notes}.`;
+        resultBox.appendChild(details);
+      } else {
+        const noZip = document.createElement("p");
+        noZip.textContent = "No matching ZIP code was found in this page's local reference. Use USPS to verify a complete mailing address.";
+        resultBox.appendChild(noZip);
+      }
+
+      if (selectedCounty === "auto" && countyNames.includes("Greene") && countyNames.includes("Christian")) {
+        const ambiguity = document.createElement("p");
+        ambiguity.className = "notice";
+        ambiguity.textContent = "This ZIP area can span county boundaries. Select a county above to choose the correct parcel portal.";
+        resultBox.appendChild(ambiguity);
+      }
+
+      const portalHeading = document.createElement("p");
+      portalHeading.textContent = "Continue with an official portal:";
+      resultBox.appendChild(portalHeading);
+
+      const portalList = document.createElement("div");
+      portalList.className = "portal-grid";
+      const selectedPortals = inferredCounty === "christian" ? PORTALS.christian : PORTALS.greene;
+      selectedPortals.forEach((portal) => addPortalLink(portalList, portal));
+      addPortalLink(portalList, PORTALS.postal);
+      resultBox.appendChild(portalList);
+
+      const note = document.createElement("p");
+      note.className = "notice";
+      note.textContent = "This page provides local ZIP reference information and links; it does not submit searches to county or USPS systems.";
+      resultBox.appendChild(note);
+    }
+
+    modeTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-mode]");
+      if (!button) return;
+
+      activeMode = button.dataset.mode;
+      modeTabs.querySelectorAll(".tab-btn").forEach((tab) => {
+        const isActive = tab === button;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-pressed", String(isActive));
+      });
+
+      const mode = MODES[activeMode];
+      searchLabel.textContent = mode.label;
+      searchInput.placeholder = mode.placeholder;
+      searchInput.autocomplete = activeMode === "standard" || activeMode === "new" ? "street-address" : "off";
+      searchBtn.textContent = mode.button;
+      resultBox.classList.remove("show");
+    });
+
+    searchBtn.addEventListener("click", renderResults);
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") renderResults();
+    });
+    countySelect.addEventListener("change", () => resultBox.classList.remove("show"));
+
+    renderZipDirectory();
+  </script>
+</body>
+</html>
